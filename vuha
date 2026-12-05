@@ -1,0 +1,106 @@
+# Operating Systems (COM-302)
+# Q2: Memory Management and File Systems Case Study
+
+def simulate_paging(reference_string, frame_count):
+    """Simulate FIFO page replacement and count page faults."""
+    frames = []
+    page_faults = 0
+    replacements = 0
+
+    print("\nPAGE REPLACEMENT SIMULATION")
+    print("-" * 55)
+    print(f"{'Page':<10}{'Frames after access':<25}{'Status':<15}")
+    print("-" * 55)
+
+    for page in reference_string:
+        if page in frames:
+            status = "Hit"
+        else:
+            page_faults += 1
+            status = "Page Fault"
+
+            if len(frames) < frame_count:
+                frames.append(page)
+            else:
+                # FIFO: remove the page that entered earliest.
+                frames.pop(0)
+                frames.append(page)
+                replacements += 1
+
+        print(f"{page:<10}{str(frames):<25}{status:<15}")
+
+    print("-" * 55)
+    print(f"Total page references: {len(reference_string)}")
+    print(f"Page faults: {page_faults}")
+    print(f"Page replacements: {replacements}")
+
+    fault_rate = page_faults / len(reference_string) * 100
+    print(f"Page-fault rate: {fault_rate:.2f}%")
+
+    return page_faults, fault_rate
+
+
+def diagnose_memory(ram_gb, demand_gb, process_count, page_fault_rate):
+    """Provide basic recommendations based on supplied measurements."""
+    print("\nMEMORY MANAGEMENT DIAGNOSIS")
+    print("-" * 55)
+    print(f"Available RAM: {ram_gb} GB")
+    print(f"Estimated active memory demand: {demand_gb} GB")
+    print(f"Running processes: {process_count}")
+    print(f"Simulated page-fault rate: {page_fault_rate:.2f}%")
+
+    if demand_gb > ram_gb:
+        print("Warning: Estimated memory demand exceeds available RAM.")
+        print("Recommendation: investigate memory pressure, reduce")
+        print("concurrency, optimize applications, or add RAM.")
+    else:
+        print("Estimated demand fits within physical RAM.")
+        print("Check actual memory pressure and swap activity too.")
+
+    if page_fault_rate >= 50:
+        print("High simulated page-fault rate.")
+        print("Review working-set sizes and page replacement behavior.")
+    else:
+        print("Use real server metrics to determine whether paging")
+        print("is actually causing a performance problem.")
+
+    if process_count > 10:
+        print("Review the number of concurrent processes.")
+        print("Consider scheduling or limiting memory-intensive jobs.")
+
+    print("\nFILE-SYSTEM RECOMMENDATIONS")
+    print("-" * 55)
+    print("1. Measure disk latency, throughput, and I/O utilization.")
+    print("2. Check disk health and available storage space.")
+    print("3. Consider ext4 or XFS for suitable Linux workloads.")
+    print("4. Consider ZFS when integrity and snapshot features are needed.")
+    print("5. Consider SSD/NVMe if storage latency is the bottleneck.")
+    print("6. Check fragmentation where relevant, especially on HDDs.")
+    print("7. Back up data and test recovery before file-system migration.")
+    print("8. Use vmstat, iostat, free, top, and sar for monitoring.")
+
+
+def main():
+    # Demonstration reference string and frame count.
+    # These values are examples, not measurements from a real server.
+    reference_string = [
+        1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5
+    ]
+    frame_count = 3
+
+    page_faults, fault_rate = simulate_paging(
+        reference_string, frame_count
+    )
+
+    # Example server details; replace with measured values.
+    ram_gb = 4
+    demand_gb = 6
+    process_count = 12
+
+    diagnose_memory(
+        ram_gb, demand_gb, process_count, fault_rate
+    )
+
+
+if __name__ == "__main__":
+    main()

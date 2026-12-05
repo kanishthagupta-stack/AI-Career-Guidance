@@ -1,0 +1,14 @@
+matrix = [
+    [1,2,3],
+    [4,5,6],
+    [7,8,9],
+    [10,11,12]
+]
+
+k = int(input("Enter k:"))
+
+for i in range(k - 1,len(matrix)):
+    matrix[i].reverse()
+
+    for row in matrix:
+        print(row)
